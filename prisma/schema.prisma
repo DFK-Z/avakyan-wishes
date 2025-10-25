@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name         String
+  email        String  @unique
+  password     String
+  refreshToken String? @map("refresh_token")
+  role         Role    @default(USER)
+
+  wishes Wish[]
+
+  @@map("users")
+}
+
+model Wish {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  title       String
+  description String?
+  link        String?
+  isCompleted Boolean
+  priority    Priority
+  userId      Int      @map("user_id")
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@map("wishes")
+}
